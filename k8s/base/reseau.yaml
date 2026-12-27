@@ -1,0 +1,73 @@
+# Tout le trafic entrant est refusé, puis chaque flux utile est ouvert.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: refus-par-defaut
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+---
+# Seul le front est joignable de l'extérieur.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: front-public
+spec:
+  podSelector: {matchLabels: {app: front}}
+  ingress:
+    - ports: [{port: 8080}]
+---
+# Les API ne reçoivent que le front.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: front-vers-services
+spec:
+  podSelector: {matchLabels: {role: service}}
+  ingress:
+    - from: [{podSelector: {matchLabels: {app: front}}}]
+      ports: [{port: 8000}]
+---
+# Les services s'appellent entre eux uniquement par leurs sidecars Dapr (gRPC chiffré).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: sidecar-vers-sidecar
+spec:
+  podSelector: {matchLabels: {role: service}}
+  ingress:
+    - from: [{podSelector: {matchLabels: {role: service}}}]
+      ports: [{port: 50002}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vers-postgres
+spec:
+  podSelector: {matchLabels: {app: postgres}}
+  ingress:
+    - from:
+        - podSelector: {matchLabels: {role: service}}
+        - podSelector: {matchLabels: {app: sauvegarde}}
+      ports: [{port: 5432}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vers-redis
+spec:
+  podSelector: {matchLabels: {app: redis}}
+  ingress:
+    - from: [{podSelector: {matchLabels: {role: service}}}]
+      ports: [{port: 6379}]
+---
+# Prometheus lit les métriques des services (8000) et des sidecars (9090).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: supervision
+spec:
+  podSelector: {matchLabels: {role: service}}
+  ingress:
+    - from: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: supervision}}}]
+      ports: [{port: 8000}, {port: 9090}]

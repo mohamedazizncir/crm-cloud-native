@@ -1,0 +1,100 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: clients-service
+spec:
+  selector: {app: clients-service}
+  ports: [{name: http, port: 80, targetPort: http}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: clients-service
+  labels: {app: clients-service}
+spec:
+  # Le nombre de réplicas est géré par le HorizontalPodAutoscaler ci-dessous.
+  revisionHistoryLimit: 5
+  # Mise à jour sans interruption : un nouveau pod doit être prêt avant d'arrêter un ancien.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  # Au-delà, le déploiement est déclaré en échec ; les anciens pods continuent de servir.
+  progressDeadlineSeconds: 60
+  selector: {matchLabels: {app: clients-service}}
+  template:
+    metadata:
+      labels: {app: clients-service, role: service}
+      annotations:
+        dapr.io/enabled: "true"
+        dapr.io/app-id: clients-service
+        dapr.io/app-port: "8000"
+        dapr.io/config: crm-clients
+        dapr.io/log-as-json: "true"
+        # Le sidecar continue de répondre le temps que le DNS oublie le pod (voir preStop).
+        dapr.io/block-shutdown-duration: 15s
+        dapr.io/sidecar-cpu-request: 50m
+        dapr.io/sidecar-memory-request: 48Mi
+        dapr.io/sidecar-memory-limit: 128Mi
+        dapr.io/sidecar-seccomp-profile-type: RuntimeDefault
+    spec:
+      terminationGracePeriodSeconds: 45
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: app
+          image: crm/clients-service
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8000}]
+          env:
+            - {name: SERVICE_NOM, value: clients-service}
+            - {name: PGHOST, value: postgres}
+            - {name: PGDATABASE, value: clients_db}
+            - {name: PGUSER, value: clients}
+            - name: PGPASSWORD
+              valueFrom: {secretKeyRef: {name: clients-db, key: password}}
+          startupProbe:
+            httpGet: {path: /sante/vivant, port: http}
+            periodSeconds: 1
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /sante/pret, port: http}
+            periodSeconds: 3
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: {path: /sante/vivant, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 3
+          # Laisse à Kubernetes le temps de retirer le pod du Service avant l'arrêt.
+          lifecycle:
+            preStop: {sleep: {seconds: 15}}
+          resources:
+            requests: {cpu: 100m, memory: 80Mi}
+            limits: {memory: 192Mi}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+---
+# Une opération de maintenance ne peut pas arrêter les deux pods à la fois.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: clients-service
+spec:
+  minAvailable: 1
+  selector: {matchLabels: {app: clients-service}}
+---
+# Ajoute des réplicas quand le processeur est chargé, dans la limite de la machine.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: clients-service
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: clients-service}
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+    - type: ContainerResource
+      containerResource:
+        name: cpu
+        container: app
+        target: {type: Utilization, averageUtilization: 70}
+  behavior:
+    scaleUp: {stabilizationWindowSeconds: 0}
+    scaleDown: {stabilizationWindowSeconds: 60}

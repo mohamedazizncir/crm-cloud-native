@@ -1,0 +1,24 @@
+# Tout le CRM : kubectl apply -k k8s/
+# Les secrets ne sont pas dans Git : scripts/deployer.sh les crée à partir de .env.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: crm
+resources:
+  - base/quota.yaml
+  - base/postgres.yaml
+  - base/redis.yaml
+  - base/reseau.yaml
+  - base/sauvegarde.yaml
+  - dapr/pubsub.yaml
+  - dapr/abonnements.yaml
+  - dapr/resilience.yaml
+  - dapr/configuration.yaml
+  - services/clients.yaml
+  - services/ventes.yaml
+  - services/notifications.yaml
+  - services/front.yaml
+images:
+  - {name: crm/clients-service, newTag: 1.0.0}
+  - {name: crm/ventes-service, newTag: 1.0.0}
+  - {name: crm/notifications-service, newTag: 1.0.0}
+  - {name: crm/front, newTag: 1.0.0}

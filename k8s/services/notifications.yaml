@@ -1,0 +1,81 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: notifications-service
+spec:
+  selector: {app: notifications-service}
+  ports: [{name: http, port: 80, targetPort: http}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notifications-service
+  labels: {app: notifications-service}
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  # Mise à jour sans interruption : un nouveau pod doit être prêt avant d'arrêter un ancien.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  # Au-delà, le déploiement est déclaré en échec ; les anciens pods continuent de servir.
+  progressDeadlineSeconds: 60
+  selector: {matchLabels: {app: notifications-service}}
+  template:
+    metadata:
+      labels: {app: notifications-service, role: service}
+      annotations:
+        dapr.io/enabled: "true"
+        dapr.io/app-id: notifications-service
+        dapr.io/app-port: "8000"
+        dapr.io/config: crm
+        dapr.io/log-as-json: "true"
+        # Le sidecar continue de répondre le temps que le DNS oublie le pod (voir preStop).
+        dapr.io/block-shutdown-duration: 15s
+        dapr.io/sidecar-cpu-request: 50m
+        dapr.io/sidecar-memory-request: 48Mi
+        dapr.io/sidecar-memory-limit: 128Mi
+        dapr.io/sidecar-seccomp-profile-type: RuntimeDefault
+    spec:
+      terminationGracePeriodSeconds: 45
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: app
+          image: crm/notifications-service
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8000}]
+          env:
+            - {name: SERVICE_NOM, value: notifications-service}
+            - {name: PGHOST, value: postgres}
+            - {name: PGDATABASE, value: notifications_db}
+            - {name: PGUSER, value: notifications}
+            - name: PGPASSWORD
+              valueFrom: {secretKeyRef: {name: notifications-db, key: password}}
+          startupProbe:
+            httpGet: {path: /sante/vivant, port: http}
+            periodSeconds: 1
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /sante/pret, port: http}
+            periodSeconds: 3
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: {path: /sante/vivant, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 3
+          # Laisse à Kubernetes le temps de retirer le pod du Service avant l'arrêt.
+          lifecycle:
+            preStop: {sleep: {seconds: 15}}
+          resources:
+            requests: {cpu: 100m, memory: 80Mi}
+            limits: {memory: 192Mi}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+---
+# Une opération de maintenance ne peut pas arrêter les deux pods à la fois.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: notifications-service
+spec:
+  minAvailable: 1
+  selector: {matchLabels: {app: notifications-service}}

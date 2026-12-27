@@ -1,0 +1,22 @@
+# Part de la machine réservée au CRM. Voir docs/administration.md, « Capacité de la machine ».
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: capacite-crm
+spec:
+  hard:
+    requests.cpu: "3"
+    requests.memory: 3Gi
+    limits.memory: 6Gi
+    pods: "30"
+---
+# Valeurs appliquées aux conteneurs qui n'en déclarent pas : le quota les exige.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: defauts
+spec:
+  limits:
+    - type: Container
+      defaultRequest: {cpu: 50m, memory: 64Mi}
+      default: {memory: 192Mi}

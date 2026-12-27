@@ -1,0 +1,19 @@
+# Broker vu par les services : ils ne connaissent que le nom « crm-pubsub ».
+# Passer à RabbitMQ ou Kafka se fait ici, sans toucher au code.
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: crm-pubsub
+spec:
+  type: pubsub.redis
+  version: v1
+  metadata:
+    - {name: redisHost, value: "redis:6379"}
+    - {name: redisPassword, secretKeyRef: {name: redis, key: REDIS_PASSWORD}}
+    # Un message non acquitté est relivré.
+    - {name: processingTimeout, value: "15s"}
+    - {name: redeliverInterval, value: "5s"}
+    - {name: maxLenApprox, value: "10000"}
+auth:
+  secretStore: kubernetes
+scopes: [clients-service, ventes-service, notifications-service]

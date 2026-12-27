@@ -1,0 +1,31 @@
+# Tolérance aux pannes des échanges, appliquée par les sidecars.
+apiVersion: dapr.io/v1alpha1
+kind: Resiliency
+metadata:
+  name: crm-resilience
+spec:
+  policies:
+    timeouts:
+      appel: 2s
+    retries:
+      appel:
+        policy: constant
+        duration: 200ms
+        maxRetries: 2
+        # Une réponse 4xx est une vraie réponse : la répéter ne changerait rien.
+        matching: {httpStatusCodes: "500-599"}
+      livraison:
+        policy: constant
+        duration: 1s
+        maxRetries: 3
+    circuitBreakers:
+      clients:
+        maxRequests: 1
+        timeout: 10s
+        trip: consecutiveFailures >= 5
+  targets:
+    apps:
+      clients-service: {timeout: appel, retry: appel, circuitBreaker: clients}
+    components:
+      crm-pubsub:
+        inbound: {retry: livraison}

@@ -1,0 +1,56 @@
+# Maintenance planifiée : sauvegarde des trois bases chaque nuit à 2 h, conservée 7 jours.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sauvegardes
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 1Gi}}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sauvegarde
+spec:
+  schedule: "0 2 * * *"
+  timeZone: Africa/Tunis
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels: {app: sauvegarde}
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext: {runAsNonRoot: true, runAsUser: 70, runAsGroup: 70, fsGroup: 70, seccompProfile: {type: RuntimeDefault}}
+          containers:
+            - name: sauvegarde
+              image: postgres:16-alpine
+              command:
+                - sh
+                - -c
+                - |
+                  set -eu
+                  date=$(date +%Y%m%d-%H%M%S)
+                  for base in clients ventes notifications; do
+                    # Fichier temporaire puis renommage : une sauvegarde interrompue n'est jamais prise pour une bonne.
+                    pg_dump -h postgres -U postgres -Fc "${base}_db" > "/sauvegardes/.$base.tmp"
+                    pg_restore --list "/sauvegardes/.$base.tmp" > /dev/null
+                    mv "/sauvegardes/.$base.tmp" "/sauvegardes/$base-$date.dump"
+                  done
+                  find /sauvegardes -name '*.dump' -mtime +7 -delete
+                  ls -l /sauvegardes
+              env:
+                - name: PGPASSWORD
+                  valueFrom: {secretKeyRef: {name: postgres, key: POSTGRES_PASSWORD}}
+              resources:
+                requests: {cpu: 50m, memory: 32Mi}
+                limits: {memory: 128Mi}
+              securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+              volumeMounts: [{name: sauvegardes, mountPath: /sauvegardes}]
+          volumes:
+            - {name: sauvegardes, persistentVolumeClaim: {claimName: sauvegardes}}

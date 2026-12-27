@@ -1,0 +1,36 @@
+groups:
+  - name: crm
+    rules:
+      - alert: ServiceIndisponible
+        expr: kube_deployment_status_replicas_available{namespace="crm"} == 0
+        for: 10s
+        labels: {gravite: critique}
+        annotations: {resume: "{{ $labels.deployment }} n'a plus aucun réplica disponible"}
+      - alert: ReplicasManquants
+        expr: kube_deployment_status_replicas_available{namespace="crm"} < kube_deployment_spec_replicas{namespace="crm"}
+        for: 1m
+        labels: {gravite: attention}
+        annotations: {resume: "{{ $labels.deployment }} a moins de réplicas que prévu"}
+      - alert: RedemarragesFrequents
+        expr: increase(kube_pod_container_status_restarts_total{namespace="crm"}[10m]) > 3
+        labels: {gravite: attention}
+        annotations: {resume: "{{ $labels.pod }} redémarre en boucle"}
+      - alert: ErreursServeur
+        expr: sum by (service) (rate(crm_http_requetes_total{statut=~"5.."}[1m])) / sum by (service) (rate(crm_http_requetes_total[1m])) > 0.05
+        for: 30s
+        labels: {gravite: critique}
+        annotations: {resume: "Plus de 5 % d'erreurs serveur sur {{ $labels.service }}"}
+      - alert: LatenceElevee
+        expr: histogram_quantile(0.95, sum by (service, le) (rate(crm_http_duree_secondes_bucket[1m]))) > 1
+        for: 1m
+        labels: {gravite: attention}
+        annotations: {resume: "95e centile de latence supérieur à 1 s sur {{ $labels.service }}"}
+      - alert: EvenementsBloques
+        expr: max by (service) (crm_outbox_en_attente) > 0
+        for: 1m
+        labels: {gravite: critique}
+        annotations: {resume: "{{ $labels.service }} n'arrive plus à publier ses événements"}
+      - alert: MessagesEnEchec
+        expr: sum(increase(crm_evenements_recus_total{resultat="echec"}[10m])) > 0
+        labels: {gravite: attention}
+        annotations: {resume: "Des messages sont arrivés dans la file des échecs"}

@@ -1,0 +1,30 @@
+# Traces envoyées à Jaeger. Le chiffrement mTLS entre sidecars est actif par défaut dans tout le cluster.
+apiVersion: dapr.io/v1alpha1
+kind: Configuration
+metadata:
+  name: crm
+spec:
+  tracing:
+    samplingRate: "1"
+    otel: {endpointAddress: "jaeger.supervision:4317", isSecure: false, protocol: grpc}
+---
+# Même configuration pour le service clients, avec une liste d'appels autorisés :
+# seul le service ventes peut l'appeler, et seulement pour lire un client.
+apiVersion: dapr.io/v1alpha1
+kind: Configuration
+metadata:
+  name: crm-clients
+spec:
+  tracing:
+    samplingRate: "1"
+    otel: {endpointAddress: "jaeger.supervision:4317", isSecure: false, protocol: grpc}
+  accessControl:
+    defaultAction: deny
+    trustDomain: public
+    policies:
+      - appId: ventes-service
+        defaultAction: deny
+        trustDomain: public
+        namespace: crm
+        operations:
+          - {name: /api/v1/clients/*, httpVerb: [GET], action: allow}

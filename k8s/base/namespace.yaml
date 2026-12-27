@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: crm
+  labels:
+    # Refuse les pods en root, privilégiés ou avec des capacités Linux inutiles.
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: supervision
