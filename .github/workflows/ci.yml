@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [clients, ventes, notifications]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: {POSTGRES_PASSWORD: test}
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 20
+    env: {PGHOST: 127.0.0.1, PGPORT: "5432"}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: services/requirements*.txt
+      - run: pip install -r services/requirements-dev.txt
+      - run: python -m pytest -c ../pytest.ini --rootdir=.. --confcutdir=.. tests
+        working-directory: services/${{ matrix.service }}
+
+  # Déploie tout sur un vrai cluster et rejoue les scénarios, pannes comprises.
+  bout-en-bout:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: azure/setup-helm@v4
+      - name: Installer k3d
+        run: curl -sfL https://github.com/k3d-io/k3d/releases/download/v5.9.0/k3d-linux-amd64 -o /usr/local/bin/k3d && chmod +x /usr/local/bin/k3d
+      - run: cp .env.example .env
+      - run: bash scripts/creer-cluster.sh
+      - run: bash scripts/deployer.sh
+      - run: python3 scripts/scenarios.py
+      - name: Diagnostic en cas d'échec
+        if: failure()
+        run: |
+          kubectl --context k3d-crm get pods -A
+          kubectl --context k3d-crm -n crm get events --sort-by=.lastTimestamp | tail -40
