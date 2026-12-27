@@ -1,0 +1,106 @@
+{
+  "synchrone_normal": {
+    "codes": [
+      201
+    ],
+    "mediane_ms": 19,
+    "max_ms": 50,
+    "n": 20,
+    "details_ms": [
+      18,
+      18,
+      38,
+      47,
+      24,
+      17,
+      36,
+      20,
+      17,
+      19,
+      18,
+      50,
+      23,
+      25,
+      19,
+      15,
+      11,
+      13,
+      14,
+      49
+    ]
+  },
+  "asynchrone_normal": {
+    "codes": [
+      200
+    ],
+    "mediane_ms": 14,
+    "max_ms": 51,
+    "n": 20
+  },
+  "delai_de_notification_normal": {
+    "mediane_ms": 116,
+    "max_ms": 430,
+    "n": 20
+  },
+  "asynchrone_consommateur_arrete": {
+    "codes": [
+      200
+    ],
+    "mediane_ms": 16,
+    "max_ms": 35,
+    "n": 20
+  },
+  "rattrapage_apres_redemarrage_s": 4.6,
+  "synchrone_fournisseur_arrete": {
+    "codes": [
+      503
+    ],
+    "mediane_ms": 14,
+    "max_ms": 425,
+    "n": 16,
+    "details_ms": [
+      424,
+      425,
+      13,
+      13,
+      38,
+      13,
+      424,
+      10,
+      421,
+      9,
+      12,
+      24,
+      36,
+      14,
+      13,
+      14
+    ]
+  },
+  "synchrone_fournisseur_lent_5s": {
+    "codes": [
+      503
+    ],
+    "mediane_ms": 22,
+    "max_ms": 6446,
+    "n": 16,
+    "details_ms": [
+      6422,
+      6446,
+      4418,
+      14,
+      13,
+      4442,
+      21,
+      43,
+      16,
+      22,
+      20,
+      16,
+      18,
+      36,
+      14,
+      42
+    ]
+  }
+}

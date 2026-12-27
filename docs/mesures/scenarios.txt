@@ -1,0 +1,36 @@
+
+1. Parcours normal : client, opportunité, vente gagnée, notification
+  [OK] vente gagnée
+  [OK] notification reçue
+  [OK] nouveau client notifié
+
+2. Règles et sécurité de l'API
+  [OK] sans mot de passe : 401
+  [OK] client inconnu : 422
+  [OK] statut final définitif : 409
+  [OK] montant négatif : 422
+
+3. Sécurité entre services
+  [OK] notifications ne peut pas appeler clients par Dapr : 403
+  [OK] appel direct sans Dapr bloqué par le réseau
+
+4. Messages reçus plusieurs fois ou illisibles
+  [OK] message illisible mis de côté après les nouveaux essais
+  [OK] événement publié 3 fois : une seule notification
+
+5. Lien synchrone : service clients arrêté
+  [OK] créer une opportunité est impossible : 503
+  [OK] le client sait quand réessayer (Retry-After)
+  [OK] consulter les opportunités reste possible : 200
+
+6. Lien asynchrone : service notifications arrêté
+  [OK] le service clients revenu, la création fonctionne de nouveau
+  [OK] les ventes sont enregistrées quand même
+  [OK] au retour, les 3 notifications arrivent
+
+7. Broker Redis arrêté : l'outbox garde les événements
+  [OK] la vente est enregistrée : 200
+  [OK] la notification n'est pas encore arrivée
+  [OK] Redis revenu, la notification arrive une seule fois
+
+Résultat : 20 vérifications réussies, 0 échec(s)

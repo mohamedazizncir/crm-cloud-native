@@ -1,0 +1,45 @@
+{
+  "duree_s": 60,
+  "requetes": 16082,
+  "requetes_par_seconde": 268,
+  "codes": {
+    "200": 16082
+  },
+  "replicas": [
+    {
+      "t_s": 0,
+      "demandes": 2,
+      "prets": 2
+    },
+    {
+      "t_s": 28,
+      "demandes": 5,
+      "prets": 2
+    },
+    {
+      "t_s": 34,
+      "demandes": 5,
+      "prets": 5
+    }
+  ],
+  "capacite": {
+    "demandes": 30,
+    "crees": 10,
+    "quota": {
+      "hard": {
+        "limits.memory": "6Gi",
+        "pods": "30",
+        "requests.cpu": "3",
+        "requests.memory": "3Gi"
+      },
+      "used": {
+        "limits.memory": "6Gi",
+        "pods": "21",
+        "requests.cpu": "2750m",
+        "requests.memory": "2368Mi"
+      }
+    },
+    "refus": "pods \"ventes-service-86d9747b84-2md6d\" is forbidden: exceeded quota: capacite-crm, requested: limits.memory=320Mi, used: limits.memory=6Gi, limited: limits.memory=6Gi",
+    "service_disponible_pendant_ce_temps": true
+  }
+}

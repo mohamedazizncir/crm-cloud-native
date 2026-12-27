@@ -1,0 +1,20 @@
+{
+  "essai": "Remplacement des pods du service clients pendant que le service ventes l'appelle 10 fois par seconde",
+  "avant": {
+    "arret_du_sidecar": "immédiat",
+    "requetes": 413,
+    "requetes_en_echec": 345,
+    "essais": 2
+  },
+  "apres": {
+    "arret_du_sidecar": "retardé de 15 s",
+    "requetes": 618,
+    "requetes_en_echec": 1,
+    "essais": 3,
+    "detail_echecs": [
+      0,
+      0,
+      1
+    ]
+  }
+}

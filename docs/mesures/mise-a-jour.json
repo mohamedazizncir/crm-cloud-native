@@ -1,0 +1,32 @@
+{
+  "version_initiale": "1.0.0",
+  "passage_a_1.1.0": {
+    "duree_s": 6.1,
+    "requetes": 201,
+    "requetes_en_echec": 0,
+    "version_servie": "1.1.0"
+  },
+  "version_defectueuse": {
+    "duree_s": 15.1,
+    "requetes": 280,
+    "requetes_en_echec": 0,
+    "version_servie": "1.1.0",
+    "pods": [
+      "ventes-service-69f55577c7-22dzq   2/2   Running        0     52s",
+      "ventes-service-69f55577c7-945v6   2/2   Running        0     55s",
+      "ventes-service-6b488c4f84-hjnlj   0/2   ErrImagePull   0     32s"
+    ]
+  },
+  "retour_arriere": {
+    "duree_s": 0.3,
+    "requetes": 147,
+    "requetes_en_echec": 0,
+    "version_servie": "1.1.0"
+  },
+  "remplacement_du_service_appele": {
+    "duree_s": 5.8,
+    "requetes": 199,
+    "requetes_en_echec": 1,
+    "version_servie": "1.0.0"
+  }
+}

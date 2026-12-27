@@ -1,0 +1,38 @@
+{
+  "pannes_par_essai": 5,
+  "requetes_par_seconde": 10,
+  "1_replica": {
+    "duree_essai_s": 45.5,
+    "requetes": 414,
+    "requetes_en_echec": 80,
+    "interruptions_s": [
+      2.02,
+      1.9,
+      1.62,
+      1.61,
+      1.5
+    ],
+    "MTTR_s": 1.73,
+    "MTTF_s": 7.37,
+    "MTBF_s": 9.09,
+    "disponibilite_pendant_essai": 0.8101,
+    "retour_a_tous_les_replicas_s": 2.9
+  },
+  "2_replica": {
+    "duree_essai_s": 45.6,
+    "requetes": 413,
+    "requetes_en_echec": 0,
+    "interruptions_s": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "MTTR_s": 0.0,
+    "MTTF_s": 9.12,
+    "MTBF_s": 9.12,
+    "disponibilite_pendant_essai": 1.0,
+    "retour_a_tous_les_replicas_s": 3.0
+  }
+}
