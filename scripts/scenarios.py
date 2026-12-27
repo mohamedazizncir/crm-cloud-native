@@ -35,7 +35,8 @@ client = nouveau_client(f"Client {marque}")
 vente = nouvelle_vente(client, f"Contrat {marque}", 12500.5)
 r = gagner(vente)
 verifier("vente gagnée", (r.code, r.json["statut"]), (200, "GAGNEE"))
-attendre(lambda: notifications(f"Contrat {marque}"), 20)
+# Deux services émetteurs : leurs événements peuvent arriver dans n'importe quel ordre.
+attendre(lambda: notifications(f"Contrat {marque}") and notifications(f"Client {marque} ("), 20)
 verifier("notification reçue", len(notifications(f"Contrat {marque}")), 1)
 verifier("nouveau client notifié", len(notifications(f"Client {marque} (")), 1)
 
@@ -64,6 +65,8 @@ for _ in range(3):
     publier(evenement)
 publier(evenement | {"id": f"illisible-{marque}", "data": {}})
 attendre(lambda: any(e["contenu"].get("id") == f"illisible-{marque}" for e in http("GET", "messages-en-echec").json), 60)
+attendre(lambda: notifications(f"Doublon {marque}"), 20)
+time.sleep(1)  # laisse arriver un éventuel doublon
 verifier("message illisible mis de côté après les nouveaux essais", True)
 verifier("événement publié 3 fois : une seule notification", len(notifications(f"Doublon {marque}")), 1)
 

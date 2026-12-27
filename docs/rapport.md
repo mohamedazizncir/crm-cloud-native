@@ -175,6 +175,7 @@ La trace ci-dessous suit une création d'opportunité à travers les deux sideca
 | Synchrone | la lenteur se propage | délai maximal et disjoncteur |
 | Synchrone | les réplicas n'ont pas le même état | chaque sidecar a son propre disjoncteur : juste après une panne, une requête passe et la suivante échoue, pendant 10 s au plus |
 | Asynchrone | l'information arrive avec retard | délai affiché dans l'application |
+| Asynchrone | ordre non garanti entre deux services émetteurs | chaque notification est autonome, aucune ne dépend d'une autre |
 | Asynchrone | messages en double | identifiant unique et idempotence |
 | Asynchrone | messages illisibles | nouveaux essais, puis file des échecs et alerte |
 | Asynchrone | copie qui vieillit : le nom du client est recopié dans l'opportunité | accepté ici : l'opportunité garde le nom connu à sa création |
