@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CRM cloud native</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>CRM cloud native</h1>
+    <p id="chiffres" aria-live="polite"></p>
+  </header>
+  <main>
+    <section class="pipeline" aria-labelledby="t-ventes">
+      <div class="tete">
+        <h2 id="t-ventes">Opportunités</h2>
+        <form id="f-opportunite">
+          <select name="client_id" required aria-label="Client"></select>
+          <input name="titre" placeholder="Titre" required maxlength="120" aria-label="Titre">
+          <input name="montant" type="number" min="0.01" step="0.01" placeholder="Montant (TND)" required aria-label="Montant en dinars">
+          <button>Créer</button>
+        </form>
+      </div>
+      <div id="colonnes" class="colonnes"></div>
+    </section>
+    <section aria-labelledby="t-clients">
+      <h2 id="t-clients">Clients <span id="nb-clients" class="discret"></span></h2>
+      <form id="f-client">
+        <input name="nom" placeholder="Nom" required maxlength="120" aria-label="Nom">
+        <input name="entreprise" placeholder="Entreprise" required maxlength="120" aria-label="Entreprise">
+        <input name="email" type="email" placeholder="E-mail" required aria-label="E-mail">
+        <button>Ajouter</button>
+      </form>
+      <input id="recherche" type="search" placeholder="Rechercher un client" aria-label="Rechercher un client">
+      <ul id="clients" class="liste"></ul>
+    </section>
+    <section aria-labelledby="t-notifications">
+      <h2 id="t-notifications">Notifications</h2>
+      <p class="discret">Reçues par événement. Le délai va de l'enregistrement à la réception.</p>
+      <ul id="notifications" class="liste"></ul>
+    </section>
+  </main>
+  <p id="message" role="status" hidden></p>
+  <script src="app.js"></script>
+</body>
+</html>

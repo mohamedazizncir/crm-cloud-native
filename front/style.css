@@ -1,0 +1,33 @@
+:root { --encre: #1c2733; --doux: #5c6b7a; --trait: #dce2e8; --fond: #f4f6f8; --accent: #0b6e6e; --alerte: #a8321f; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: var(--encre); background: var(--fond); }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 24px; padding: 16px 24px; background: #fff; border-bottom: 1px solid var(--trait); }
+h1 { font-size: 20px; margin: 0; }
+h2 { font-size: 16px; margin: 0 0 12px; }
+header p { margin: 0; color: var(--doux); }
+main { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px 24px; max-width: 1400px; margin: auto; }
+section { background: #fff; border: 1px solid var(--trait); border-radius: 8px; padding: 16px; min-width: 0; }
+.pipeline { grid-column: 1 / -1; }
+.tete { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+input, select, button { font: inherit; padding: 6px 10px; border: 1px solid #b9c4ce; border-radius: 6px; background: #fff; color: inherit; min-width: 0; }
+form input { flex: 1 1 130px; }
+button { cursor: pointer; }
+form button { background: var(--accent); border-color: var(--accent); color: #fff; }
+button:disabled { opacity: .5; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+#recherche { width: 100%; }
+.colonnes { display: grid; grid-template-columns: repeat(5, minmax(170px, 1fr)); gap: 12px; overflow-x: auto; }
+.colonne { background: var(--fond); border-radius: 6px; padding: 10px; }
+.colonne h3 { font-size: 13px; margin: 0 0 8px; display: flex; justify-content: space-between; }
+.carte { background: #fff; border: 1px solid var(--trait); border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; overflow-wrap: anywhere; }
+.carte strong, .carte span { display: block; }
+.carte div { display: flex; gap: 6px; margin-top: 6px; }
+.carte button { font-size: 13px; padding: 2px 8px; }
+.discret { color: var(--doux); font-size: 13px; font-weight: normal; }
+.liste { list-style: none; margin: 8px 0 0; padding: 0; max-height: 300px; overflow-y: auto; }
+.liste li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--trait); overflow-wrap: anywhere; }
+.liste .discret { white-space: nowrap; }
+#message { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); margin: 0; padding: 10px 18px; border-radius: 6px; background: var(--encre); color: #fff; }
+#message.erreur { background: var(--alerte); }
+@media (max-width: 800px) { main { grid-template-columns: 1fr; padding: 12px; } }
