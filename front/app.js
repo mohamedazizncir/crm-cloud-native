@@ -16,7 +16,8 @@ async function api(chemin, corps) {
   });
   if (!reponse.ok) {
     const e = await reponse.json().catch(() => ({}));
-    throw new Error((e.champs || []).map((c) => `${c.champ} : ${c.message}`).join(', ') || e.detail || `Erreur ${reponse.status}`);
+    const champs = (e.champs || []).map((c) => c.champ).join(', ');
+    throw new Error(champs ? `Valeur invalide : ${champs}.` : e.detail || `Erreur ${reponse.status}`);
   }
   return { donnees: await reponse.json(), total: Number(reponse.headers.get('X-Total-Count')) };
 }

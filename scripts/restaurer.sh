@@ -19,8 +19,9 @@ import json, sys
 j = json.load(sys.stdin)['spec']['jobTemplate']
 j.update(apiVersion='batch/v1', kind='Job', metadata={'name': '$job', 'namespace': 'crm'})
 j['spec'].update(backoffLimit=0, ttlSecondsAfterFinished=600)
-j['spec']['template']['spec']['containers'][0]['command'] = [
-    'pg_restore', '-h', 'postgres', '-U', 'postgres', '-d', '${service}_db',
-    '--clean', '--if-exists', '--single-transaction', '/sauvegardes/$fichier']
+# La règle réseau met quelques secondes à s'appliquer à un nouveau pod.
+j['spec']['template']['spec']['containers'][0]['command'] = ['sh', '-c',
+    'for i in \$(seq 30); do pg_isready -q -h postgres && break; sleep 2; done; '
+    'exec pg_restore -h postgres -U postgres -d ${service}_db --clean --if-exists --single-transaction /sauvegardes/$fichier']
 json.dump(j, sys.stdout)" | kn apply -f -
 kn wait --for=condition=complete "job/$job" --timeout=90s

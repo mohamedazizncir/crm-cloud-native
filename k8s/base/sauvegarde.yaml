@@ -35,6 +35,8 @@ spec:
                 - -c
                 - |
                   set -eu
+                  # La règle réseau met quelques secondes à s'appliquer à un nouveau pod.
+                  for i in $(seq 30); do pg_isready -q -h postgres && break; sleep 2; done
                   date=$(date +%Y%m%d-%H%M%S)
                   for base in clients ventes notifications; do
                     # Fichier temporaire puis renommage : une sauvegarde interrompue n'est jamais prise pour une bonne.

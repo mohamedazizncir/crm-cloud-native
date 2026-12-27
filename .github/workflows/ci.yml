@@ -47,6 +47,7 @@ jobs:
       - run: bash scripts/creer-cluster.sh
       - run: bash scripts/deployer.sh
       - run: python3 scripts/scenarios.py
+      - run: bash scripts/sauvegarder.sh
       - name: Diagnostic en cas d'échec
         if: failure()
         run: |
