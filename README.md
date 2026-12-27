@@ -14,6 +14,7 @@ Un petit CRM en trois microservices, déployé et administré sur Kubernetes. Le
 | Document | Contenu |
 |---|---|
 | [**Rapport**](docs/rapport.md) ([PDF](livrable/Rapport_CRM_Cloud_Native.pdf)) | architecture, communication, exploitation, fiabilité, problèmes rencontrés |
+| [**Démonstration**](docs/demonstration.md) ([vidéo](docs/demonstration.mp4)) | les pannes en 1 min 18, et le déroulé pour une présentation en direct |
 | [Installation](docs/installation.md) | prérequis, déploiement, vérification, dépannage |
 | [Guide d'exploitation](docs/exploitation.md) | démarrer, mettre à jour, réplicas, sauvegardes, alertes, sécurité |
 | [API](docs/api.md) | routes, codes HTTP, exemples |
